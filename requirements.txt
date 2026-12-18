@@ -1,0 +1,2 @@
+# VOLD activation server is stdlib-only; this file exists so the platform
+# detects the project as Python and runs pip install -r requirements.txt.
