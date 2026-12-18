@@ -40,9 +40,10 @@ def call(args, method, path, body=None):
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(url, data=data, method=method)
     req.add_header("Content-Type", "application/json")
+    req.add_header("User-Agent", "VOLD-Admin/1.0")
     req.add_header("X-Admin-Token", read_token(args))
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=args.timeout) as resp:
             raw = resp.read().decode("utf-8")
             status = resp.status
     except urllib.error.HTTPError as exc:
@@ -62,6 +63,8 @@ def main(argv=None):
     parser.add_argument("--url", default=os.environ.get("VOLD_ACTIVATION_URL", "http://127.0.0.1:8787"))
     parser.add_argument("--token", default=None)
     parser.add_argument("--token-file", default=str(HERE / "admin_token.txt"))
+    parser.add_argument("--timeout", type=float, default=60.0,
+                        help="HTTP timeout seconds (free-tier cold start)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("state")
